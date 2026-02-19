@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday - Bia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --azul-pastel: #d6eaf8;
+            --branco-polaroid: #ffffff;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            background-color: var(--azul-pastel);
+        }
+
+        .page {
+            display: none;
+            width: 100%; min-height: 100vh;
+            position: absolute; top: 0; left: 0;
+            flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        .active { display: flex; }
+
+        /* --- PÁGINA DE ENTRADA --- */
+        #intro-video {
+            position: fixed; right: 0; bottom: 0;
+            min-width: 100%; min-height: 100%;
+            z-index: -1; object-fit: cover;
+        }
+
+        .btn-start {
+            background: none; border: none;
+            cursor: pointer; transition: 0.3s;
+            font-size: 50px; color: white; opacity: 0.8;
+        }
+
+        .btn-start:hover { transform: scale(1.1); opacity: 1; }
+
+        .happy-birthday-text {
+            font-family: 'Pinyon Script', cursive;
+            font-size: 3.5rem; color: white;
+            margin-top: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* --- MENU PRINCIPAL --- */
+        .menu-container {
+            display: flex; gap: 40px; flex-wrap: wrap; justify-content: center;
+        }
+
+        .menu-icon {
+            width: 120px; text-align: center; cursor: pointer; transition: 0.3s;
+        }
+
+        .menu-icon img { width: 100px; height: 100px; object-fit: contain; }
+
+        .menu-icon:hover { transform: translateY(-10px); }
+
+        /* --- BOTÃO VOLTAR --- */
+        .btn-back {
+            position: fixed; top: 20px; left: 20px;
+            font-size: 30px; cursor: pointer; color: #5dade2;
+            background: none; border: none; z-index: 10;
+        }
+
+        /* --- GALERIA & POLAROID --- */
+        .grid-galeria {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px; padding: 60px 20px; width: 90%;
+        }
+
+        .polaroid {
+            background: white; padding: 15px 15px 40px 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transform: rotate(-2deg); transition: 0.3s;
+        }
+
+        .polaroid img { width: 100%; height: 200px; object-fit: cover; }
+
+        .polaroid:nth-child(even) { transform: rotate(3deg); }
+
+        /* --- TEXTO CARTA --- */
+        .carta-texto {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 40px; border-radius: 15px;
+            max-width: 600px; line-height: 1.8;
+            text-align: center; margin: 40px 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        /* --- JOGO DA MEMÓRIA --- */
+        #game-board {
+            display: grid; grid-template-columns: repeat(4, 100px);
+            gap: 10px; margin-top: 20px;
+        }
+
+        .card {
+            width: 100px; height: 130px; position: relative;
+            transform-style: preserve-3d; transition: 0.5s; cursor: pointer;
+        }
+
+        .card.flipped { transform: rotateY(180deg); }
+
+        .card-front, .card-back {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden; border-radius: 5px;
+        }
+
+        .card-back { background: url('ouro.jpg') center/cover; }
+
+        .card-front { transform: rotateY(180deg); background: white; border: 4px solid white; }
+        .card-front img { width: 100%; height: 100%; object-fit: cover; }
+
+        #timer-overlay {
+            font-size: 2rem; color: #2e86c1; font-weight: bold; margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="page-entry" class="page active">
+        <video id="intro-video" autoplay muted loop>
+            <source src="a.mp4" type="video/mp4">
+        </video>
+        <button class="btn-start" onclick="nav('page-menu')"> <img src="https://cdn-icons-png.flaticon.com/512/271/271228.png" width="50" style="filter: invert(1);"> </button>
+        <div class="happy-birthday-text">happy birthday</div>
+    </div>
+
+    <div id="page-menu" class="page">
+        <div class="menu-container">
+            <div class="menu-icon" onclick="nav('page-galeria')">
+                <img src="galeria.png" alt="Galeria">
+                <p>Galeria</p>
+            </div>
+            <div class="menu-icon" onclick="nav('page-carta')">
+                <img src="carta.png" alt="Carta">
+                <p>Mensagem</p>
+            </div>
+            <div class="menu-icon" onclick="nav('page-musica')">
+                <img src="musica.png" alt="Música">
+                <p>Nossa Canção</p>
+            </div>
+            <div class="menu-icon" onclick="nav('page-jogo')">
+                <img src="jogo.png" alt="Jogo">
+                <p>Jogo</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-galeria" class="page">
+        <button class="btn-back" onclick="nav('page-menu')">←</button>
+        <div class="grid-galeria" id="galeria-content"></div>
+    </div>
+
+    <div id="page-carta" class="page">
+        <button class="btn-back" onclick="nav('page-menu')">←</button>
+        <div class="carta-texto">
+            Amiga, que alegria ter você na minha vida! Sua luz ilumina meus dias, seu sorriso acalma meu coração e sua amizade é um dos presentes mais lindos que Deus me deu. Que a felicidade te abrace todos os dias, que seus sonhos floresçam e que você nunca esqueça o quanto é especial. Estarei sempre aqui, torcendo por você, vibrando com suas conquistas e segurando sua mão em qualquer momento. <br><br>
+            Mesmo morando na parte feliz do meu coração, você o conhece por completo (o lado feliz e o lado darkzinho das trevas). Por isso, obrigada por continuar aqui, sendo minha amiga, minha irmã, mesmo conhecendo todos os meus lados. Bia, obrigado por tudo.
+        </div>
+    </div>
+
+    <div id="page-musica" class="page">
+        <button class="btn-back" onclick="nav('page-menu')">←</button>
+        <div class="polaroid" style="width: 250px; transform: none;">
+            <img src="map.jpeg" alt="Mapa">
+            <div style="text-align: center; margin-top: 15px;">
+                <button id="playPauseBtn" style="background: #5dade2; border:none; color:white; padding: 10px 20px; border-radius: 20px; cursor:pointer;">Play</button>
+            </div>
+        </div>
+        <audio id="audio-player" src="mikrokosmos-bts.mp3"></audio>
+    </div>
+
+    <div id="page-jogo" class="page">
+        <button class="btn-back" onclick="nav('page-menu')">←</button>
+        <div id="timer-overlay"></div>
+        <div id="game-board"></div>
+        <div id="win-screen" style="display:none; text-align:center;">
+            <img src="vida.png" width="150"><br>
+            <h2>Parabéns!</h2>
+            <button onclick="nav('page-menu')" style="padding:10px 20px;">Voltar ao Menu</button>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de Navegação
+        function nav(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            if(pageId === 'page-jogo') setupGame();
+        }
+
+        // Carregar Galeria
+        const galeriaContent = document.getElementById('galeria-content');
+        for(let i=1; i<=8; i++) {
+            galeriaContent.innerHTML += `<div class="polaroid"><img src="${i}.jpeg"></div>`;
+        }
+
+        // Player de Música
+        const audio = document.getElementById('audio-player');
+        const playBtn = document.getElementById('playPauseBtn');
+        playBtn.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+                playBtn.innerText = "Pause";
+            } else {
+                audio.pause();
+                playBtn.innerText = "Play";
+            }
+        });
+
+        // Jogo da Memória
+        let cards = [];
+        let flippedCards = [];
+        let matchedCount = 0;
+        let confettiInterval;
+
+        function setupGame() {
+            const board = document.getElementById('game-board');
+            const timer = document.getElementById('timer-overlay');
+            const winScreen = document.getElementById('win-screen');
+            board.innerHTML = '';
+            board.style.display = 'grid';
+            winScreen.style.display = 'none';
+            clearInterval(confettiInterval);
+            
+            const imgs = ['1.jpeg','2.jpeg','3.jpeg','4.jpeg','5.jpeg','6.jpeg','7.jpeg','8.jpeg'];
+            const gameImgs = [...imgs, ...imgs].sort(() => Math.random() - 0.5);
+            
+            gameImgs.forEach((imgSrc, index) => {
+                const card = document.createElement('div');
+                card.className = 'card flipped'; // Começa virado para memorizar
+                card.innerHTML = `
+                    <div class="card-back"></div>
+                    <div class="card-front"><img src="${imgSrc}"></div>
+                `;
+                card.dataset.img = imgSrc;
+                board.appendChild(card);
+            });
+
+            // Timer de 5 segundos
+            let timeLeft = 5;
+            timer.innerText = `Memorize: ${timeLeft}s`;
+            let countInterval = setInterval(() => {
+                timeLeft--;
+                timer.innerText = `Memorize: ${timeLeft}s`;
+                if(timeLeft <= 0) {
+                    clearInterval(countInterval);
+                    timer.innerText = "";
+                    document.querySelectorAll('.card').forEach(c => {
+                        c.classList.remove('flipped');
+                        c.addEventListener('click', flipCard);
+                    });
+                }
+            }, 1000);
+        }
+
+        function flipCard() {
+            if(flippedCards.length < 2 && !this.classList.contains('flipped')) {
+                this.classList.add('flipped');
+                flippedCards.push(this);
+                if(flippedCards.length === 2) {
+                    setTimeout(checkMatch, 700);
+                }
+            }
+        }
+
+        function checkMatch() {
+            const [c1, c2] = flippedCards;
+            if(c1.dataset.img === c2.dataset.img) {
+                matchedCount += 2;
+                if(matchedCount === 16) endGame();
+            } else {
+                c1.classList.remove('flipped');
+                c2.classList.remove('flipped');
+            }
+            flippedCards = [];
+        }
+
+        function endGame() {
+            document.getElementById('game-board').style.display = 'none';
+            document.getElementById('win-screen').style.display = 'block';
+            confettiInterval = setInterval(() => {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
